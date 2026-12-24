@@ -51,7 +51,7 @@ Keep untrusted content out of the searched records, because the block tells the 
 
 > Quoted from Anthropic · "Explore context in multiapp workflows"
 ```text
-Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
+Before taking any action, explore broadly with tool calls: list and open the emails, documents, spreadsheet tabs, and records across the available apps that could be relevant to this task, including ones the task does not explicitly mention, and use what you find.
 ```
 
 ### A team of agents should finish sooner, and no time budget can be estimated

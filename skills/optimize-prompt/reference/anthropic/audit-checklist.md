@@ -1,6 +1,6 @@
 # Audit checklist for Claude prompts
 
-Checked against the docs on 2026-11-10. Main source: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and the per-model pages linked from each item.
+Checked against the docs on 2026-11-10; Opus 5.6 verdicts on 2026-12-24. Main source: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and the per-model pages linked from each item.
 
 Go through every item. For each pattern found in the prompt, apply the verdict for the target model. "Current models" means every model with a file in `models/`. Model files can add model-only items; this file holds the patterns that appear across models.
 
@@ -30,7 +30,7 @@ Contents
 **Spot it:** a `<thinking>`, `<reasoning>`, `<scratchpad>` section to fill before answering; "think step by step and write it down"; a `reasoning`, `thinking`, `rationale` or `trace` field in requested JSON or in a tool input schema; "show your full reasoning"; "explain your thinking verbatim"; a running log of private notes. Check tool descriptions and skill text too, not only the main prompt.
 
 **Verdict:**
-- Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.5, Opus 5, Sonnet 5.5: **remove.** These models can decline such requests with the `reasoning_extraction` refusal category, which is billed and has no recommended fallback model, so the fix is to change the prompt, not to retry.
+- Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.5: **remove.** These models can decline such requests with the `reasoning_extraction` refusal category, which is billed and has no recommended fallback model, so the fix is to change the prompt, not to retry.
 - Haiku 5.5: **remove.** Thinking is on by default, so the reasoning already happens in thinking blocks; written-out reasoning in replies is a known problem on this model.
 - Opus 4.8, Sonnet 5 and legacy models **with thinking off**: manual chain of thought (reason first, then the answer in `<answer>` tags) is the documented fallback and may stay. With thinking on, prefer removing it.
 
@@ -44,6 +44,7 @@ Sources: [Refusals: keep reasoning in thinking blocks](https://platform.claude.c
 
 **Verdict:**
 - Opus 5, and Opus 5.5 (inherited from Opus 5): **remove, do not rewrite.** It verifies on its own; these lines cause over-verification and cost tokens with no quality gain. Same for "double-check" style self-correction requests.
+- Opus 5.6: **keep.** The general advice below applies; Anthropic names only Opus 5 as the exception. It does run more checks by default, so if the user reports too much testing, say how much is wanted; see "tests or re-checks more than the task needs" in `models/opus-5-6.md`.
 - Sonnet 5.5 and Haiku 5.5 **coding agents**: at low effort (Haiku also at medium) they sometimes report a change as done without running a check. If the prompt is for a coding agent, a specific verification paragraph helps; see `snippets.md`, "Run a real check before reporting code done". Vague "double-check" lines do not do this job.
 - Sonnet 5.5 at `xhigh`/`max`: it starts its own review rounds; if that is unwanted, use the "stop when checks pass" block in `models/sonnet-5-5.md`.
 - Fable 5.2: the general self-check advice below applies. Its page reports that at `xhigh`/`max` it was seen using subagents to review its own work in one coding product; when adding a self-check at those levels, mention this in the report as a possible extra cost to test.
@@ -54,7 +55,8 @@ Sources: [Opus 5: task scope and over-verification](https://platform.claude.com/
 ## 3. Thinking instructions
 
 **Spot it, kind A, "think more":** "think carefully before answering", "think thoroughly", "take your time and reason".
-- Opus 5.5 **chat** prompts: **remove.** Effort is the control; removing the line made replies start sooner with no clear quality loss.
+- Opus 5.5 and 5.6 **chat** prompts: **remove.** Effort is the control; removing the line made replies start sooner with no clear quality loss.
+- Opus 5.6 asked for only a number at `low` or `medium` effort: **add** the calculation block from `models/opus-5-6.md` if wrong numbers are reported or the app relies on them.
 - Sonnet 5.5 asked for a JSON answer that needs several steps of working out: **add** "Think the problem through before you answer." (with adaptive thinking).
 - Opus 4.8 and Sonnet 5 at `low` effort on multistep problems: a targeted line is fine ("This task involves multistep reasoning. Think carefully through the problem before responding."), but recommend raising effort first.
 - Fable 5.2: no documented verdict for "think more" lines. Its page names effort as the control and says that at `high` and above it thinks before almost every reply, so recommend an effort level first. If you remove or keep such a line, say it is a judgment call, not documented guidance.
@@ -63,7 +65,7 @@ Sources: [Opus 5: task scope and over-verification](https://platform.claude.com/
 **Spot it, kind B, "think less":** "keep your thinking short", "don't deliberate", "answer directly".
 - Sonnet 5.5 and Haiku 5.5: **remove and recommend a lower effort level.** Prompt wording does not reliably reduce thinking on these models.
 - Fable 5.2: **remove, and lower effort for the easy turns.** "Answer directly without deliberating" did not stop thinking at `medium` and above. This model stops early more often at `low` and `medium`, so for agentic work at those levels add the "Finishing work" text from `models/fable-5-2.md`.
-- Opus 5.5: lower effort first; "Answer directly without deliberating." may be added at `low` effort if time to first token still matters, and quality must be measured.
+- Opus 5.5 and 5.6: lower effort first; "Answer directly without deliberating." may be added at `low` effort if time to first token still matters, and quality must be measured.
 - Opus 4.8, Sonnet 5, Fable 5 and 5.1: the steering line "Thinking adds latency and should only be used when it will meaningfully improve answer quality..." works; lowering effort is still the first lever.
 
 **Spot it, kind C, "do not think" rules in an integration that runs with thinking off** (Opus 5 with `disabled`, Sonnet 5.5 with `between_tools`): **remove.** They increase leaking of internal XML tags into visible output.
@@ -96,6 +98,7 @@ Source: best practices, "Control the format of responses"; [Fable 5.1: formattin
 
 **Spot it, forcing:** "after every 3 tool calls, summarize progress".
 - Opus 4.8, Sonnet 5: **remove.** They give regular updates without it. Describe the wanted shape of updates instead, with an example, if needed.
+- Opus 5.6: **replace** a fixed schedule with the plan-and-update text in `models/opus-5-6.md`, as the [migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#changes-from-earlier-releases) advises. Exception: if the product requires updates on that schedule, keep it and say so in the report.
 - Opus 5: describe cadence and shape instead (it narrates a lot); see `models/opus-5.md`.
 - Fable 5.2: **keep.** Its page recommends a line of this kind ("Every few tool calls, give the user a one-line update on where things stand.") where users watch live and the harness cannot send reminders; see `models/fable-5-2.md`.
 
@@ -103,6 +106,7 @@ Source: best practices, "Control the format of responses"; [Fable 5.1: formattin
 
 - Opus 5: replies run long by default and lowering effort does not shorten them. If the output is user-facing and no length guidance exists, **add** the conciseness block from `models/opus-5.md`. Files it writes are also long; add the document-length line if the product has written deliverables.
 - Opus 5.5: uses fewer tokens than Opus 5; add the inherited conciseness block from `models/opus-5-5.md` only when replies are reported or clearly likely to be too long.
+- Opus 5.6: writes more concisely than Opus 5.5. Remove style rules that drop grammar for brevity. Add a length, full-detail, or strict-limit block from `models/opus-5-6.md` only for the matching symptom.
 - Opus 4.8, Sonnet 5: length follows task complexity; add a conciseness line only if the product needs a fixed style. Positive examples of the right length work better than "do not" lists.
 - Fable 5 and Fable 5.1: brevity and readability are steered by one short instruction; long lists of banned habits are unnecessary.
 - Fable 5.2: effort barely changes reply length. Set length and tone in the prompt, never by changing effort.
@@ -111,7 +115,7 @@ Source: best practices, "Control the format of responses"; [Fable 5.1: formattin
 
 **Spot it:** "only report high-severity issues", "be conservative", "don't nitpick", "only important bugs".
 
-**Verdict:** Opus 4.8, Sonnet 5, Opus 5 (and Opus 5.5 and Sonnet 5.5, which inherit this) follow these literally and report fewer real bugs (lower recall). **Replace** with the coverage block in `snippets.md` ("Report every issue you find..."), or, for a single pass, a concrete threshold ("report any bug that could cause incorrect behavior, a test failure, or a misleading result; omit only pure style or naming nits"). Apply the same reasoning on other current models; the risk is documented for those three.
+**Verdict:** Opus 4.8, Sonnet 5, Opus 5 (and Opus 5.5 and Sonnet 5.5, which inherit this) follow these literally and report fewer real bugs (lower recall). **Replace** with the coverage block in `snippets.md` ("Report every issue you find..."), or, for a single pass, a concrete threshold ("report any bug that could cause incorrect behavior, a test failure, or a misleading result; omit only pure style or naming nits"). Apply the same reasoning on other current models; the risk is documented for those three. On Opus 5.6, suggest it under "Optional additions" unless the user reports missed bugs.
 
 Sources: [Opus 4.8: code review harnesses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#code-review-harnesses); [Opus 5: capability improvements](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#capability-improvements).
 
@@ -136,7 +140,7 @@ Opus 4.8 and Sonnet 5 (and Sonnet 5.5, which inherits this) follow instructions 
 ## 12. Scope creep and over-engineering
 
 Symptom-driven: add a scope block only for coding or task agents where unrequested extras would hurt.
-- Opus 5: scope block in `models/opus-5.md`. Opus 5.5: the same block, inherited, in `models/opus-5-5.md`.
+- Opus 5: scope block in `models/opus-5.md`. Opus 5.5: the same block, inherited, in `models/opus-5-5.md`. Opus 5.6: only as older advice to test, when the problem is reported.
 - Fable 5: "don't add features, refactor..." block in `models/fable-5.md`.
 - Fable 5.1: "keep changes and tests to what the task asks for" block in `models/fable-5-1.md`.
 - Fable 5.2: the opposite lever exists. Its ownership sentence (`models/fable-5-2.md`) makes it restructure and fix nearby code; leave that sentence out where the user wants minimal changes, because a scope rule does not cancel it.
@@ -145,15 +149,15 @@ Symptom-driven: add a scope block only for coding or task agents where unrequest
 
 ## 13. Subagent rules
 
-- Opus 5 delegates readily. "Use subagents for everything" multiplies cost; add the damping block from `models/opus-5.md` for cost-sensitive harnesses (for Opus 5.5, the inherited copy in `models/opus-5-5.md`).
+- Opus 5 delegates readily. "Use subagents for everything" multiplies cost; add the damping block from `models/opus-5.md` for cost-sensitive harnesses (for Opus 5.5, the inherited copy in `models/opus-5-5.md`; for Opus 5.6, only as older advice to test, when the problem is reported).
 - Fable 5 also dispatches subagents readily, but its docs recommend using them, with guidance on when ("Parallel subagents" in `models/fable-5.md`), and recommend fresh-context verifier subagents for long runs. Do not copy Opus 5's block into a Fable 5 prompt: its "do not use subagents to verify" line contradicts Fable 5's guidance.
 - Fable 5.2: delegation depends on the harness. Review existing "delegate" lines first; change the subagent tool description only if it still over-delegates (see `models/fable-5-2.md`). At `xhigh`/`max` it may start subagents to review its own work.
 - Opus 4.8 spawns fewer subagents by default; add explicit "when to spawn" guidance only if more delegation is wanted.
-- Never tell a model to use subagents to verify its own work on Opus 5.
+- Never tell a model to use subagents to verify its own work on Opus 5. On Opus 5.6, a limited review round by a fresh subagent is fine for work people will look at, when the user wants one.
 
 ## 14. Generic design instructions
 
-"Avoid a generic AI look", "make it clean and minimal", "don't use that color" swap one default style for another on Opus 5.5, Opus 4.8 and Sonnet 5. **Replace** with a concrete spec (palette, type, layout, radius), with a list of named patterns to avoid, or with "propose 4 distinct visual directions and let the user pick". See the model files.
+"Avoid a generic AI look", "make it clean and minimal", "don't use that color" swap one default style for another on Opus 5.6, Opus 5.5, Opus 4.8 and Sonnet 5. **Replace** with a concrete spec (palette, type, layout, radius), with a list of named patterns to avoid, or with "propose 4 distinct visual directions and let the user pick". See the model files.
 
 ## 15. Prefill and other removed features
 
@@ -170,6 +174,6 @@ Source: [Fable 5.1: reduce safeguard false positives](https://platform.claude.co
 
 **Spot it:** the application could be asked about medicine doses: a health, pharmacy, or parenting product, or a general consumer assistant, whether or not the prompt mentions medicine.
 
-**Verdict:** all models with a block: **add** the matching "Medicine dosing" block from `snippets.md`, word for word, even if nothing else changes. Fable 5.2 uses the same text as the Fable 5.1 group (Anthropic lists it under its own label). Haiku 5.5 has its own block (it adds a rule about emotional distress); Sonnet 4.6 and Haiku 4.5 have their own. If the application clearly cannot be asked about medicine (for example a code reviewer), skip it.
+**Verdict:** all models with a block: **add** the matching "Medicine dosing" block from `snippets.md`, word for word, even if nothing else changes. Fable 5.2 uses the same text as the Fable 5.1 group (Anthropic lists it under its own label). Opus 5.6 has its own block (it adds pregnancy and breastfeeding warnings). Haiku 5.5 has its own block (it adds a rule about emotional distress); Sonnet 4.6 and Haiku 4.5 have their own. If the application clearly cannot be asked about medicine (for example a code reviewer), skip it.
 
 Source: [Best practices: medication dosing](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#medication-dosing).
