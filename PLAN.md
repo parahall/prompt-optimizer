@@ -11,7 +11,7 @@ The first version covers Claude models only. OpenAI models and Google's Gemini m
 ## Decisions so far (2026-11-08)
 
 1. Names: `prompt-optimizer` for the repository and plugin, `optimize-prompt` for the skill. Approved.
-2. Models: the Claude models that have their own page (eight when this was decided; nine since Fable 5.2 was added on 2026-11-10; ten since Opus 5.6 was added on 2026-12-24), plus one shared `legacy.md` for older Claude models. Approved. OpenAI and Gemini follow in a later phase (section 7).
+2. Models: the Claude models that have their own page (eight when this was decided; nine since Fable 5.2 was added on 2026-11-10; eleven since Opus 5.6 and Sonnet 5.6 were added on 2026-12-24), plus one shared `legacy.md` for older Claude models. Approved. OpenAI and Gemini follow in a later phase (section 7).
 3. When it runs: both. Claude may start it on its own when you write or edit a prompt, and you can start it with `/optimize-prompt`. The description must be narrow so it does not start by accident.
 4. Where the result goes: decided by the input. If the prompt came from a file, write the result to new files next to it (`<name>.optimized.<ext>` and `<name>.optimized.report.md`) and show a short summary in the chat. If the prompt was pasted into the chat, show the full result in the chat. In both cases, when the Artifact tool is available in the session, also create a private side-by-side page (old prompt, new prompt, list of changes) without asking. The original file is never overwritten unless the user asks.
 5. Quoting: approved. Anthropic's tested sample blocks are quoted word for word with the page and section named; everything else is in our own words; the README states the source and that the project is independent. An example is on the same Artifact page.
@@ -22,14 +22,14 @@ The first version covers Claude models only. OpenAI models and Google's Gemini m
 
 The guide you linked ("Prompting best practices") is one page with three parts:
 
-1. **A table of model-specific pages.** Each current model has its own page that lists only how it behaves *differently* from the model before it, and what to change in a prompt because of that. The skill covers ten of them (Fable 5.2 was added on 2026-11-10, Opus 5.6 on 2026-12-24; the Sonnet 5.6 page is not covered yet): Claude Fable 5.2 (shared with Claude Mythos 5.2), Claude Fable 5.1 (shared with Claude Mythos 5.1), Claude Fable 5 (shared with Claude Mythos 5), Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Sonnet 5, and Claude Haiku 5.5.
+1. **A table of model-specific pages.** Each current model has its own page that lists only how it behaves *differently* from the model before it, and what to change in a prompt because of that. There are eleven such pages today (Fable 5.2 was added on 2026-11-10, Opus 5.6 and Sonnet 5.6 on 2026-12-24): Claude Fable 5.2 (shared with Claude Mythos 5.2), Claude Fable 5.1 (shared with Claude Mythos 5.1), Claude Fable 5 (shared with Claude Mythos 5), Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, and Claude Haiku 5.5.
 2. **General techniques for all current models.** Be clear and direct; explain *why* an instruction exists; use 3 to 5 examples inside `<example>` tags; separate parts of a prompt with XML tags (labels in angle brackets like `<instructions>` and `<documents>`); give a role; put long documents at the top and the question at the end; say what to do instead of what not to do; and patterns for tool use, thinking, agents, research, and front-end design.
 3. **Migration advice** for prompts written for older model generations.
 
 Three supporting pages matter as much as the guide itself:
 
-- **Effort.** "Effort" is an API setting (`output_config.effort`) with five levels: `low`, `medium`, `high`, `xhigh`, `max`. It controls how much the model thinks and works. The docs repeat many times that effort, not prompt wording, is the first control to change. The default is `medium` on Opus 5.6, Opus 5.5 and Haiku 5.5 and `high` on the others.
-- **Steering thinking.** "Thinking" is the model's private reasoning before it answers. On current models it is "adaptive": the model decides how much to think. On Fable 5.2, Fable 5.1, Fable 5, Opus 5.6 and Opus 5.5 it cannot be turned off.
+- **Effort.** "Effort" is an API setting (`output_config.effort`) with five levels: `low`, `medium`, `high`, `xhigh`, `max`. It controls how much the model thinks and works. The docs repeat many times that effort, not prompt wording, is the first control to change. The default is `medium` on Opus 5.6, Opus 5.5, Sonnet 5.6 and Haiku 5.5 and `high` on the others.
+- **Steering thinking.** "Thinking" is the model's private reasoning before it answers. On current models it is "adaptive": the model decides how much to think. On Fable 5.2, Fable 5.1, Fable 5, Opus 5.6, Opus 5.5 and Sonnet 5.6 it cannot be turned off.
 - **Refusals.** Newer models run safety filters. One filter category, called `reasoning_extraction`, declines prompts that ask the model to write its reasoning into the answer (for example "think step by step inside `<thinking>` tags first", or a `reasoning` field in JSON output). Old prompt-engineering advice recommended exactly this, so it is the single most important thing the skill must detect and remove.
 
 ### 2.2 The key insight: the advice is organized by symptom
@@ -119,6 +119,7 @@ prompt-optimizer/
 │           │       ├── opus-5-5.md
 │           │       ├── opus-5.md
 │           │       ├── opus-4-8.md
+│           │       ├── sonnet-5-6.md
 │           │       ├── sonnet-5-5.md
 │           │       ├── sonnet-5.md
 │           │       ├── haiku-5-5.md
@@ -197,7 +198,7 @@ Gemini follows later with the same steps.
 
 All pages are on developers.openai.com and, like Anthropic's, have a plain Markdown copy when `.md` is added to the address. The list is in `tools/sources/openai.txt` (37 pages, downloaded and read).
 
-- **One "Using GPT-X" page per model family**: what's new, prompting best practices, migration. Families: GPT-6.2 (added on 2026-11-18), GPT-6, GPT-5.6, 5.5, 5.4, 5.3-Codex, 5.2, 5.1, 5, 4.1.
+- **One "Using GPT-X" page per model family**: what's new, prompting best practices, migration. Families: GPT-6.3 (added on 2026-12-24), GPT-6.2 (added on 2026-11-18), GPT-6, GPT-5.6, 5.5, 5.4, 5.3-Codex, 5.2, 5.1, 5, 4.1.
 - **Extra pages for some families**: "Prompting guidance for GPT-5.6 Sol" (the most detailed page), "Upgrading to GPT-5.4 / 5.5 / 5.6 Sol", a front-end prompt page written for GPT-5.5, and older cookbook prompting guides (GPT-5, 5.1, 5.2, 4.1, Codex). The cookbook guides for GPT-5 and 5.1 are marked "archived".
 - **General pages**: Prompt engineering (message roles, Markdown and XML sections, examples), Reasoning models (the `reasoning.effort` setting and its table), Reasoning best practices (older, written for the o-series models).
 - **Model catalog pages**: effort levels, context window, knowledge cutoff, price, endpoints.
@@ -230,6 +231,7 @@ skills/optimize-prompt/reference/openai/
 ├── api-settings.md         # per model: effort levels and default, verbosity, endpoint limits, parameters that error
 ├── snippets.md             # tested blocks shared by several families
 └── models/
+    ├── gpt-6-3.md          # GPT-6.3 Astra
     ├── gpt-6-2.md          # GPT-6.2 Astra, GPT-6.2 Sol
     ├── gpt-6.md            # GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna, GPT-6 Sol
     ├── gpt-5-6.md          # GPT-5.6 Sol, Terra, Luna (with the 5.6 Sol prompting page)

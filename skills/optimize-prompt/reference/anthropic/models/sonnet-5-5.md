@@ -47,21 +47,21 @@ Try higher effort first. To keep the model working without changing effort, add 
 ```text
 Keep working until everything the user asked for is done, and only stop to ask when you can't go on without the user or before a risky step.
 
-When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
+When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs, or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
 ```
 
 ### At `xhigh`/`max`, unwanted extra review rounds or reviewer subagents
 
 > Quoted from Anthropic · "Steer initiative and scope"
 ```text
-When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer sub-agents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
+When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
 ```
 
 ### Asked for ideas or a plan, it starts building
 
 > Quoted from Anthropic · "Steer initiative and scope"
 ```text
-When the user asks for ideas, options or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
+When the user asks for ideas, options, or a plan, give them that and stop. Don't start building or changing anything until they say to go ahead.
 ```
 
 ### JSON answer to a task that needs a few steps of working out (totals, rules, rankings)
@@ -78,7 +78,7 @@ Without structured outputs: parse the last JSON value in the response, and treat
 
 > Quoted from Anthropic · "Tool use in chat and knowledge work"
 ```text
-Use the search tool to check specifics that may have changed since your training, such as what is allowed, required or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
+Use the search tool to check specifics that may have changed since your training, such as what is allowed, required, or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.
 ```
 
 ### Code reported as done without a test or build run (especially at `low`)
@@ -89,7 +89,7 @@ First, with adaptive thinking, set `display: "updates"`. With `between_tools`, t
 
 > Quoted from Anthropic · "User-facing progress updates"
 ```text
-The user hasn't heard from you in a while — say in a few words what you're doing, then continue.
+The user hasn't heard from you in a while: say in a few words what you're doing, then continue.
 ```
 
 ### Mid-task user messages are ignored or treated as injected text
