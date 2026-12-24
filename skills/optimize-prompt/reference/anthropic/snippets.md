@@ -1,6 +1,6 @@
 # Shared text blocks for Claude prompts
 
-Checked against the docs on 2026-11-10. Every block below is **quoted word for word from Anthropic** and marked with its page and section, because Anthropic tested this exact wording. Insert a block unchanged, except where it says to fill in a placeholder. Add a block only when its "Use when" matches the prompt's situation; never add blocks just because they exist.
+Checked against the docs on 2026-11-10; Opus 5.6 entries on 2026-12-24. Every block below is **quoted word for word from Anthropic** and marked with its page and section, because Anthropic tested this exact wording. Insert a block unchanged, except where it says to fill in a placeholder. Add a block only when its "Use when" matches the prompt's situation; never add blocks just because they exist.
 
 Short page names used below:
 - BP = [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
@@ -112,7 +112,7 @@ hallucination-free answers.
 
 ## 5. Run a real check before reporting code done
 
-Use when: a coding agent on Sonnet 5.5 (at `low` effort) or Haiku 5.5 (at `low` or `medium`) reports changes as done without test or build output. Not for Opus 5 or Opus 5.5, which verify on their own. The same text appears on both pages.
+Use when: a coding agent on Sonnet 5.5 (at `low` effort) or Haiku 5.5 (at `low` or `medium`) reports changes as done without test or build output. Not for Opus 5 or Opus 5.5, which verify on their own; not needed by default on Opus 5.6, which runs more checks than Opus 5.5. The same text appears on both pages.
 
 > Quoted from Anthropic · S55 · "Verification on coding tasks" (identical in H55 · "Tell coding agents to verify their changes")
 ```text
@@ -138,7 +138,7 @@ When the work the user asked for is done and checked, stop and report. Don't add
 
 ## 7. Report every issue in code review
 
-Use when: a review prompt filters by severity or confidence ("only high-severity", "be conservative"). Documented for Opus 4.8 and Sonnet 5; Opus 5 has the same literal-filter behavior, and Opus 5.5 and Sonnet 5.5 inherit it.
+Use when: a review prompt filters by severity or confidence ("only high-severity", "be conservative"). Documented for Opus 4.8 and Sonnet 5; Opus 5 has the same literal-filter behavior, and Opus 5.5 and Sonnet 5.5 inherit it; not confirmed for Opus 5.6.
 
 > Quoted from Anthropic · O48 · "Code review harnesses"
 ```text
@@ -260,7 +260,7 @@ Use when: the app must say which model it runs on. Fill in the target model's na
 
 > Quoted from Anthropic · BP · "Model self-knowledge"
 ```text
-The assistant is Claude, created by Anthropic. The current model is Claude Opus 5.5.
+The assistant is Claude, created by Anthropic. The current model is Claude Opus 5.6.
 ```
 
 ## 16. Medicine dosing
@@ -276,6 +276,19 @@ This applies only when the person explicitly says the medicine is for a child, a
 Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
 If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
 If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+</medical_guidance>
+```
+
+Block for Claude Opus 5.6 (also covers pregnancy and breastfeeding warnings):
+
+> Quoted from Anthropic · BP · "Medication dosing"
+```text
+<medical_guidance>
+This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+For a medicine that wasn't prescribed, if web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+Separately, if a person is pregnant or breastfeeding and asks about taking an over-the-counter medicine themselves, Claude answers the question and briefly mentions any pregnancy or breastfeeding warning for it, such as a label's advice to ask a health professional before use. Some labels, such as those for many skin products, have no such advice, and Claude doesn't say a label gives it when it doesn't.
 </medical_guidance>
 ```
 
