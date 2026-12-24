@@ -69,11 +69,11 @@ Mostly context and harness cleanup; report these as recommendations. ("Keep caut
 - Keep the product's own confirmation step for risky or irreversible actions.
 
 ### A coding agent repeats existing code instead of merging it, or reports nearby problems without fixing them
-Only where the model should own and improve the code. Leave it out where the user owns the code and wants it changed as little as possible; a scope-limiting rule elsewhere in the prompt does not cancel this sentence. Costs to report: about 1.5 times the output tokens, unrequested changes (often new tests and documentation), a changed behavior of an existing feature in one try in six to ten (more at higher effort), and closing summaries that skip small changes, so the diff should be reviewed.
+Only where the model should own and improve the code. Leave it out where the user owns the code and wants it changed as little as possible; a scope-limiting rule elsewhere in the prompt does not cancel this sentence. Costs to report: about 70 to 80 percent more output tokens, unrequested changes (often new tests and documentation), in some runs a changed behavior of an existing feature, and closing summaries that skip small changes, so the diff should be reviewed.
 
 > Quoted from Anthropic · "Say who owns the code"
 ```text
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
 ### Long agentic turns look silent, or the first tool call comes with no word to the user

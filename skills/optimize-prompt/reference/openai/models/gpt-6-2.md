@@ -19,7 +19,7 @@ Symptoms covered:
 
 ## Family members
 
-- **GPT-6.2 Astra**: OpenAI's most capable model, for the hardest projects. Builds and revises software, uses a computer, works with documents.
+- **GPT-6.2 Astra**: OpenAI's most capable model until GPT-6.3 Astra replaced it as the flagship. Builds and revises software, uses a computer, works with documents.
 - **GPT-6.2 Sol**: the go-to model for everyday work, from coding to agents at scale, at a quarter of Astra's token price.
 - Both: text and image input, text output; 1.05M context, 128K max output; effort `none` is rejected. The pages checked do not list the other effort levels or the default.
 

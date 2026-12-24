@@ -47,7 +47,7 @@ If the system prompt is long, or the bot runs at `low` effort, add directly afte
 
 > Quoted from Anthropic · "Accurate search results"
 ```text
-Your training data ends well before today's date. Records, office holders, prices, versions, rules and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
+Your training data ends well before today's date. Records, office holders, prices, versions, rules, and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.
 ```
 
 ### Chatbot or support assistant that must hold its rules

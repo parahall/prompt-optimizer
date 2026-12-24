@@ -9,6 +9,7 @@ If the target family has no block for a symptom, do not load another family's fi
 | Symptom | Block | File |
 |---|---|---|
 | Model stops to ask or get approval where it should continue | Initiative and follow-through blocks | `models/gpt-6.md` |
+| Model gives in when challenged; stops at an obstacle; rare or repetitive updates; internal details in outside messages; stiff code animation | Codex excerpts for each | `models/gpt-6-3.md` |
 | Model proposes a next step and waits; long tasks end early; stops on an unclear detail | Task completion blocks | `models/gpt-6-2.md` |
 | Final answer carries working shorthand; drafts for an outside audience | Writing style blocks | `models/gpt-6-2.md` |
 | Code ignores project conventions or is too dense | Coding style block | `models/gpt-6-2.md` |

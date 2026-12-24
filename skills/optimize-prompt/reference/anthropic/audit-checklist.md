@@ -1,6 +1,6 @@
 # Audit checklist for Claude prompts
 
-Checked against the docs on 2026-11-10; Opus 5.6 verdicts on 2026-12-24. Main source: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and the per-model pages linked from each item.
+Checked against the docs on 2026-11-10; Opus 5.6 and Sonnet 5.6 verdicts on 2026-12-24. Main source: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and the per-model pages linked from each item.
 
 Go through every item. For each pattern found in the prompt, apply the verdict for the target model. "Current models" means every model with a file in `models/`. Model files can add model-only items; this file holds the patterns that appear across models.
 
@@ -30,7 +30,7 @@ Contents
 **Spot it:** a `<thinking>`, `<reasoning>`, `<scratchpad>` section to fill before answering; "think step by step and write it down"; a `reasoning`, `thinking`, `rationale` or `trace` field in requested JSON or in a tool input schema; "show your full reasoning"; "explain your thinking verbatim"; a running log of private notes. Check tool descriptions and skill text too, not only the main prompt.
 
 **Verdict:**
-- Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.5: **remove.** These models can decline such requests with the `reasoning_extraction` refusal category, which is billed and has no recommended fallback model, so the fix is to change the prompt, not to retry.
+- Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.6, Sonnet 5.5: **remove.** These models can decline such requests with the `reasoning_extraction` refusal category, which is billed and has no recommended fallback model, so the fix is to change the prompt, not to retry.
 - Haiku 5.5: **remove.** Thinking is on by default, so the reasoning already happens in thinking blocks; written-out reasoning in replies is a known problem on this model.
 - Opus 4.8, Sonnet 5 and legacy models **with thinking off**: manual chain of thought (reason first, then the answer in `<answer>` tags) is the documented fallback and may stay. With thinking on, prefer removing it.
 
@@ -64,6 +64,7 @@ Sources: [Opus 5: task scope and over-verification](https://platform.claude.com/
 
 **Spot it, kind B, "think less":** "keep your thinking short", "don't deliberate", "answer directly".
 - Sonnet 5.5 and Haiku 5.5: **remove and recommend a lower effort level.** Prompt wording does not reliably reduce thinking on these models.
+- Sonnet 5.6: wording does work here. **Remove and recommend `low` effort first.** Replace it with the "minimal thinking" text in `models/sonnet-5-6.md` only if replies are still too slow at `low`.
 - Fable 5.2: **remove, and lower effort for the easy turns.** "Answer directly without deliberating" did not stop thinking at `medium` and above. This model stops early more often at `low` and `medium`, so for agentic work at those levels add the "Finishing work" text from `models/fable-5-2.md`.
 - Opus 5.5 and 5.6: lower effort first; "Answer directly without deliberating." may be added at `low` effort if time to first token still matters, and quality must be measured.
 - Opus 4.8, Sonnet 5, Fable 5 and 5.1: the steering line "Thinking adds latency and should only be used when it will meaningfully improve answer quality..." works; lowering effort is still the first lever.
@@ -86,6 +87,7 @@ Source: best practices, "Tool usage" and "Overthinking and excessive thoroughnes
 
 **Verdict:**
 - Fable 5.1: **replace the whole block** with the "Formatting in chat" block in `models/fable-5-1.md`, word for word. Do not soften the old ban in your own words; a softened ban still suppresses lists and headers. It already formats less than earlier models, and the block suppresses structure the content needs. If the product truly cannot render markdown, keep one sentence saying so as the reason (for example "The chat window shows raw text"), in addition to the block.
+- Sonnet 5.6: follows formatting rules very closely; with Anthropic's sample prompt to minimize Markdown it almost never used a list unless asked. If the app renders Markdown, ask whether that is wanted.
 - Other current models: keep if the product needs prose, but prefer saying what to do ("write in flowing prose paragraphs") and why ("the reply is shown in a widget that cannot render markdown").
 
 Source: best practices, "Control the format of responses"; [Fable 5.1: formatting in chat](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat).
@@ -122,6 +124,7 @@ Sources: [Opus 4.8: code review harnesses](https://platform.claude.com/docs/en/b
 ## 9. Rules that discourage or force tool use and search
 
 - "Only use tools when strictly necessary", "minimize tool calls": **remove** for Sonnet 5.5 in chat and knowledge work (it then answers from memory where a search would catch changed facts).
+- Sonnet 5.6 can search too much on research tasks: add the search-limit text in `models/sonnet-5-6.md` only when that is reported.
 - "Search for any present-day factual question regardless of confidence": **remove** for Haiku 5.5 (it then searches on half of prompts that need no search, with no accuracy gain); use the targeted search nudge in `models/haiku-5-5.md`.
 - A search tool with no current date in the prompt: **add the date** for Haiku 5.5; useful for every model with search.
 - Fable 5.1 at `low` effort searches less; add the name-verification nudge in `models/fable-5-1.md` if the product depends on fresh facts.
@@ -144,6 +147,7 @@ Symptom-driven: add a scope block only for coding or task agents where unrequest
 - Fable 5: "don't add features, refactor..." block in `models/fable-5.md`.
 - Fable 5.1: "keep changes and tests to what the task asks for" block in `models/fable-5-1.md`.
 - Fable 5.2: the opposite lever exists. Its ownership sentence (`models/fable-5-2.md`) makes it restructure and fix nearby code; leave that sentence out where the user wants minimal changes, because a scope rule does not cancel it.
+- Sonnet 5.6: the two paragraphs in `models/sonnet-5-6.md` ("changes or sends messages nobody asked for"), when the problem is reported.
 - Sonnet 5.5, Haiku 5.5: the "when the work is done and checked, stop and report" paragraph in their files.
 - Legacy Opus 4.5/4.6: over-engineering block in `snippets.md`.
 
@@ -174,6 +178,6 @@ Source: [Fable 5.1: reduce safeguard false positives](https://platform.claude.co
 
 **Spot it:** the application could be asked about medicine doses: a health, pharmacy, or parenting product, or a general consumer assistant, whether or not the prompt mentions medicine.
 
-**Verdict:** all models with a block: **add** the matching "Medicine dosing" block from `snippets.md`, word for word, even if nothing else changes. Fable 5.2 uses the same text as the Fable 5.1 group (Anthropic lists it under its own label). Opus 5.6 has its own block (it adds pregnancy and breastfeeding warnings). Haiku 5.5 has its own block (it adds a rule about emotional distress); Sonnet 4.6 and Haiku 4.5 have their own. If the application clearly cannot be asked about medicine (for example a code reviewer), skip it.
+**Verdict:** all models with a block: **add** the matching "Medicine dosing" block from `snippets.md`, word for word, even if nothing else changes. Fable 5.2 uses the same text as the Fable 5.1 group (Anthropic lists it under its own label). Opus 5.6 and Sonnet 5.6 each have their own block (both add pregnancy and breastfeeding warnings, with different wording). Haiku 5.5 has its own block (it adds a rule about emotional distress); Sonnet 4.6 and Haiku 4.5 have their own. If the application clearly cannot be asked about medicine (for example a code reviewer), skip it.
 
 Source: [Best practices: medication dosing](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#medication-dosing).

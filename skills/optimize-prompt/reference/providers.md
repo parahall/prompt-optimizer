@@ -10,7 +10,7 @@ A provider is the company that makes the model. Find the provider from the targe
 
 Model names arrive in many shapes: API IDs (`claude-opus-5-5`, `gpt-6.1-sol`), display names ("Claude Opus 5.5", "GPT-5.6 Sol"), aliases (`gpt-5.6` routes to `gpt-5.6-sol`), cloud IDs (`anthropic.claude-opus-5-5`), or short forms ("opus 5.5", "5.6 terra"). Normalize to the API ID before looking up a model file.
 
-**OpenAI models this skill does not cover:** voice models (GPT-Live, GPT-Realtime), image models (GPT-Image), transcription models, open-weight models (gpt-oss), the cybersecurity models (GPT-5.6 Cyber, GPT-6-Cyber), and older non-GPT-5 models such as GPT-4o and the o-series. OpenAI has separate prompting guides for voice and image models; say so and treat them like an unsupported provider.
+**OpenAI models this skill does not cover:** voice models (GPT-Live, GPT-Realtime), image models (GPT-Image), transcription models, open-weight models (gpt-oss), the cybersecurity models (GPT-5.6 Cyber, GPT-6 Cyber, GPT-6.2 Cyber), and older non-GPT-5 models such as GPT-4o and the o-series. OpenAI has separate prompting guides for voice and image models; say so and treat them like an unsupported provider.
 
 ## Every provider folder has the same parts
 
